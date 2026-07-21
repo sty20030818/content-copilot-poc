@@ -1,0 +1,33 @@
+packages:
+  - "."
+allowBuilds:
+  '@scarf/scarf': false
+  sharp: true
+minimumReleaseAgeExclude:
+  - '@copilotkit/a2ui-renderer@1.63.1'
+  - '@copilotkit/core@1.63.1'
+  - '@copilotkit/react-core@1.63.1'
+  - '@copilotkit/react-ui@1.63.1'
+  - '@copilotkit/runtime-client-gql@1.63.1'
+  - '@copilotkit/runtime@1.63.1'
+  - '@copilotkit/shared@1.63.1'
+  - '@copilotkit/web-components@1.63.1'
+  - '@copilotkit/web-inspector@1.63.1'
+  - '@tailwindcss/node@4.3.3'
+  - '@tailwindcss/oxide-android-arm64@4.3.3'
+  - '@tailwindcss/oxide-darwin-arm64@4.3.3'
+  - '@tailwindcss/oxide-darwin-x64@4.3.3'
+  - '@tailwindcss/oxide-freebsd-x64@4.3.3'
+  - '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.3'
+  - '@tailwindcss/oxide-linux-arm64-gnu@4.3.3'
+  - '@tailwindcss/oxide-linux-arm64-musl@4.3.3'
+  - '@tailwindcss/oxide-linux-x64-gnu@4.3.3'
+  - '@tailwindcss/oxide-linux-x64-musl@4.3.3'
+  - '@tailwindcss/oxide-wasm32-wasi@4.3.3'
+  - '@tailwindcss/oxide-win32-arm64-msvc@4.3.3'
+  - '@tailwindcss/oxide-win32-x64-msvc@4.3.3'
+  - '@tailwindcss/oxide@4.3.3'
+  - '@tailwindcss/postcss@4.3.3'
+  - lucide-react@1.25.0
+  - openai@6.48.0
+  - tailwindcss@4.3.3

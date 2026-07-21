@@ -1,65 +1,127 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { Sparkles, MessageSquare, PanelRight } from "lucide-react";
+import { ArticleList } from "@/components/ArticleList";
+import { ArticleEditor } from "@/components/ArticleEditor";
+import { CopilotActions } from "@/components/CopilotActions";
+import { Button } from "@/components/ui/button";
+import { useArticleStore } from "@/lib/store";
 
 export default function Home() {
+  const {
+    articles,
+    selectedArticleId,
+    selectArticle,
+    createArticle,
+    updateArticle,
+    deleteArticle,
+    publishArticle,
+    fetchArticles,
+    copilotMode,
+    toggleCopilotMode,
+  } = useArticleStore();
+
+  useEffect(() => {
+    fetchArticles();
+  }, [fetchArticles]);
+
+  const selectedArticle =
+    articles.find((a) => a.id === selectedArticleId) ?? null;
+
+  const handleNewArticle = async () => {
+    try {
+      await createArticle({ title: "无标题文章", content: "" });
+      toast.success("创建成功");
+    } catch {
+      toast.error("创建失败");
+    }
+  };
+
+  const handleDeleteArticle = async (id: string) => {
+    if (window.confirm("确定要删除这篇文章吗？")) {
+      try {
+        await deleteArticle(id);
+        toast.success("删除成功");
+      } catch {
+        toast.error("删除失败");
+      }
+    }
+  };
+
+  const handleSave = async (title: string, content: string) => {
+    if (!selectedArticle) return;
+    try {
+      await updateArticle(selectedArticle.id, { title, content });
+      toast.success("保存成功");
+    } catch {
+      toast.error("保存失败");
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!selectedArticle) return;
+    try {
+      await publishArticle(selectedArticle.id);
+      toast.success("发布成功");
+    } catch {
+      toast.error("发布失败");
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col h-screen overflow-hidden bg-background">
+      <CopilotActions />
+      <header className="h-14 border-b bg-white/80 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-40 pr-20">
+        <div className="flex items-center gap-3">
+          <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
+          <h1 className="font-bold text-lg">Content Copilot POC</h1>
+          <span className="text-xs text-muted-foreground hidden sm:inline ml-2">
+            在右侧聊天中让 AI 帮你创作文章
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleCopilotMode}
+            aria-label={
+              copilotMode === "sidebar" ? "切换到弹窗模式" : "切换到侧边栏模式"
+            }
+            title={
+              copilotMode === "sidebar" ? "切换到弹窗模式" : "切换到侧边栏模式"
+            }
+            className="transition-colors"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {copilotMode === "sidebar" ? (
+              <MessageSquare className="w-4 h-4 mr-2" />
+            ) : (
+              <PanelRight className="w-4 h-4 mr-2" />
+            )}
+            {copilotMode === "sidebar" ? "弹窗模式" : "侧边栏模式"}
+          </Button>
         </div>
-      </main>
+      </header>
+      <div className="flex flex-1 overflow-hidden">
+        <aside className="w-75 border-r bg-muted/20 p-4 overflow-y-auto shrink-0">
+          <ArticleList
+            articles={articles}
+            selectedId={selectedArticleId}
+            onSelect={selectArticle}
+            onNew={handleNewArticle}
+            onDelete={handleDeleteArticle}
+          />
+        </aside>
+        <main className="flex-1 flex flex-col overflow-y-auto">
+          <ArticleEditor
+            article={selectedArticle}
+            onSave={handleSave}
+            onPublish={handlePublish}
+            onNew={handleNewArticle}
+          />
+        </main>
+      </div>
     </div>
   );
 }
